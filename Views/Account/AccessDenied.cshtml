@@ -1,0 +1,12 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Access denied";
+}
+
+<section class="auth-card access-denied-card" aria-labelledby="denied-title">
+    <div class="denied-symbol" aria-hidden="true">!</div>
+    <div class="auth-eyebrow">PERMISSION REQUIRED</div>
+    <h1 id="denied-title">You can’t open this page</h1>
+    <p class="auth-intro">Your account does not have permission to view this section. If you think you need access, contact a Super Admin.</p>
+    <a class="auth-submit auth-link-button" asp-controller="Home" asp-action="Index">Return to dashboard <span aria-hidden="true">→</span></a>
+</section>

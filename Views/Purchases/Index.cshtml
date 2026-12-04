@@ -1,0 +1,86 @@
+@model smart_inventory.ViewModels.Purchases.PurchaseIndexViewModel
+@{
+    ViewData["Title"] = "Purchases";
+    ViewData["Section"] = "Purchases";
+}
+
+<section class="page-heading catalog-heading">
+    <div>
+        <div class="eyebrow">PROCUREMENT</div>
+        <h1>Purchases<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Review received stock and supplier purchase history.</p>
+    </div>
+    <a class="btn btn-primary catalog-primary" asp-action="Create">Record purchase</a>
+</section>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success" role="status">@status</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<section class="panel catalog-panel">
+    <form asp-action="Index" method="get" class="catalog-filters">
+        <div class="catalog-search">
+            <label class="visually-hidden" for="purchaseSearch">Search purchases</label>
+            <input class="form-control" id="purchaseSearch" name="search" value="@Model.Search" placeholder="Search purchase ID or supplier" />
+        </div>
+        <div>
+            <label class="visually-hidden" for="purchaseSupplier">Supplier</label>
+            <select class="form-select" id="purchaseSupplier" name="supplierId">
+                <option value="">All suppliers</option>
+                @foreach (var supplier in Model.Suppliers)
+                {
+                    <option value="@supplier.Value" selected="@supplier.Selected">@supplier.Text</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="visually-hidden" for="fromDate">From date</label>
+            <input class="form-control" id="fromDate" name="fromDate" type="date" value="@Model.FromDate?.ToString("yyyy-MM-dd")" aria-label="From date" />
+        </div>
+        <div>
+            <label class="visually-hidden" for="toDate">To date</label>
+            <input class="form-control" id="toDate" name="toDate" type="date" value="@Model.ToDate?.ToString("yyyy-MM-dd")" aria-label="To date" />
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Apply</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search) || Model.SupplierId.HasValue || Model.FromDate.HasValue || Model.ToDate.HasValue)
+        {
+            <a class="btn btn-light" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Purchases.Count == 0)
+    {
+        <div class="catalog-empty">
+            <strong>@(string.IsNullOrWhiteSpace(Model.Search) && !Model.SupplierId.HasValue && !Model.FromDate.HasValue && !Model.ToDate.HasValue ? "No purchases recorded" : "No matching purchases")</strong>
+            <span>@(string.IsNullOrWhiteSpace(Model.Search) && !Model.SupplierId.HasValue && !Model.FromDate.HasValue && !Model.ToDate.HasValue ? "Record a purchase to receive stock into inventory." : "Adjust the search or filters and try again.")</span>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle catalog-table">
+                <thead><tr><th>Purchase</th><th>Supplier</th><th>Recorded by</th><th>Date</th><th>Lines</th><th>Total</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var purchase in Model.Purchases)
+                {
+                    <tr>
+                        <td class="fw-semibold">#@purchase.PurchaseId</td>
+                        <td>@purchase.SupplierName</td>
+                        <td>@purchase.RecordedBy</td>
+                        <td>@purchase.PurchaseDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@purchase.LineCount</td>
+                        <td>@purchase.TotalAmount.ToString("N2")</td>
+                        <td><span class="catalog-status catalog-status-active">@purchase.Status</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@purchase.PurchaseId">Details</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

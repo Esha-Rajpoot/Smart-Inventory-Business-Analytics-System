@@ -1,0 +1,91 @@
+@model smart_inventory.ViewModels.Alerts.AlertsViewModel
+
+@{
+    ViewData["Title"] = "Alerts";
+    ViewData["Section"] = "Alerts";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">INVENTORY</div>
+        <h1>Stock alerts<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Products that have reached their minimum or have no available stock.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Inventory" asp-action="Index">View inventory</a>
+</section>
+
+<section class="metric-grid alert-summary-grid" aria-label="Alert summary">
+    <article class="metric-card">
+        <div class="metric-top"><span>Low-stock products</span><span class="metric-icon icon-amber">⌁</span></div>
+        <div class="metric-value">@Model.LowStockProductCount</div>
+        <div class="metric-foot">At or below minimum stock</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Out-of-stock products</span><span class="metric-icon icon-blue">○</span></div>
+        <div class="metric-value">@Model.OutOfStockProductCount</div>
+        <div class="metric-foot">No quantity available in any batch</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Products needing attention</span><span class="metric-icon icon-violet">!</span></div>
+        <div class="metric-value">@Model.ProductsRequiringAttentionCount</div>
+        <div class="metric-foot">Each product counted once</div>
+    </article>
+</section>
+
+<section class="section-heading alerts-section-heading">
+    <div><h2>Low Stock Alerts</h2><p>Available stock is less than or equal to the product minimum. Out-of-stock products also appear here when they meet this rule.</p></div>
+    <span class="panel-kicker">@Model.LowStockProductCount PRODUCTS</span>
+</section>
+<section class="panel alerts-report-panel">
+    @if (Model.LowStockProducts.Count == 0)
+    {
+        <div class="empty-state"><strong>No low-stock alerts</strong><span>All products are above their configured minimum.</span></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle catalog-table alerts-table">
+            <thead><tr><th>Product</th><th>Category</th><th class="text-end">Available</th><th class="text-end">Minimum</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var product in Model.LowStockProducts)
+            {
+                <tr>
+                    <td>@product.ProductName@if (!product.IsActive) { <small class="d-block text-muted">Inactive</small> }</td>
+                    <td>@product.CategoryName</td>
+                    <td class="text-end">@product.AvailableQuantity.ToString("0.###")</td>
+                    <td class="text-end">@product.MinimumStock.ToString("0.###")</td>
+                    <td><span class="catalog-status catalog-status-off">Low Stock</span></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+
+<section class="section-heading alerts-section-heading">
+    <div><h2>Out of Stock Alerts</h2><p>Total available stock is zero across the product's batches.</p></div>
+    <span class="panel-kicker">@Model.OutOfStockProductCount PRODUCTS</span>
+</section>
+<section class="panel alerts-report-panel">
+    @if (Model.OutOfStockProducts.Count == 0)
+    {
+        <div class="empty-state"><strong>No out-of-stock alerts</strong><span>Every product has available stock.</span></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle catalog-table alerts-table">
+            <thead><tr><th>Product</th><th>Category</th><th class="text-end">Available</th><th class="text-end">Minimum</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var product in Model.OutOfStockProducts)
+            {
+                <tr>
+                    <td>@product.ProductName@if (!product.IsActive) { <small class="d-block text-muted">Inactive</small> }</td>
+                    <td>@product.CategoryName</td>
+                    <td class="text-end">@product.AvailableQuantity.ToString("0.###")</td>
+                    <td class="text-end">@product.MinimumStock.ToString("0.###")</td>
+                    <td><span class="catalog-status catalog-status-off">Out of Stock</span></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>

@@ -1,0 +1,46 @@
+@model smart_inventory.ViewModels.Account.LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Sign in";
+}
+
+<section class="auth-card" aria-labelledby="login-title">
+    <div class="auth-eyebrow">WELCOME BACK</div>
+    <h1 id="login-title">Sign in to your workspace</h1>
+    <p class="auth-intro">Use your verified work account to continue.</p>
+
+    @if (TempData["StatusMessage"] is string status)
+    {
+        <div class="alert alert-success" role="status">@status</div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-warning" role="alert">@error</div>
+    }
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+    <form asp-action="Login" method="post" novalidate>
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="email" inputmode="email" placeholder="name@company.com" />
+            <span asp-validation-for="Email" class="field-error"></span>
+        </div>
+        <div class="mb-2">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Enter your password" />
+            <span asp-validation-for="Password" class="field-error"></span>
+        </div>
+        <div class="form-check remember-row">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+        <button class="auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+
+    <div class="auth-switch">New to the workspace? <a asp-action="Register">Create a Staff account</a></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

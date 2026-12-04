@@ -1,0 +1,43 @@
+@model CategoryFormViewModel
+@{
+    var isEdit = Model.CategoryId > 0;
+    ViewData["Title"] = isEdit ? "Edit category" : "Add category";
+    ViewData["Section"] = "Categories";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">CATALOG</div>
+        <h1>@(isEdit ? "Edit category" : "Add category")<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Category names are unique. Existing product links are preserved.</p>
+    </div>
+    <a class="btn btn-light" asp-action="Index">Back to categories</a>
+</section>
+
+<section class="panel catalog-form-panel">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        @if (isEdit)
+        {
+            <input asp-for="CategoryId" type="hidden" />
+        }
+        <div class="mb-3">
+            <label asp-for="CategoryName" class="form-label"></label>
+            <input asp-for="CategoryName" class="form-control" maxlength="100" autocomplete="off" />
+            <span asp-validation-for="CategoryName" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="4" maxlength="500"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">@(isEdit ? "Save changes" : "Create category")</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+TestResults/
+
+# IDE files
+.vs/
+*.user
+*.suo
+
+# Machine-specific configuration and secrets
+appsettings.Development.json
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Local database files and backups
+*.mdf
+*.ldf
+*.bak
+*.bacpac
+
+# Temporary files
+*.log

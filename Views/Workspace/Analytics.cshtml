@@ -1,0 +1,167 @@
+@model smart_inventory.ViewModels.Analytics.AnalyticsViewModel
+
+@{
+    ViewData["Title"] = "Analytics";
+    ViewData["Section"] = "Analytics";
+    var financial = Model.Financial;
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">INSIGHTS</div>
+        <h1>Business analytics<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Recorded sales, purchases and current inventory in one view.</p>
+    </div>
+    <span class="date-chip">Updated from recorded data</span>
+</section>
+
+<section class="section-heading analytics-section-heading">
+    <div><h2>Business overview</h2><p>Recorded transaction totals and active catalog counts</p></div>
+    <span class="panel-kicker">OVERVIEW</span>
+</section>
+<section class="metric-grid analytics-metric-grid" aria-label="Business overview">
+    <article class="metric-card"><div class="metric-top"><span>Sales revenue</span><span class="metric-icon icon-teal">↗</span></div><div class="metric-value analytics-value">Rs @financial.TotalSalesRevenue.ToString("N2")</div><div class="metric-foot">@financial.TotalRecordedSales recorded sales</div></article>
+    <article class="metric-card"><div class="metric-top"><span>Purchase value</span><span class="metric-icon icon-blue">↓</span></div><div class="metric-value analytics-value">Rs @financial.TotalPurchaseValue.ToString("N2")</div><div class="metric-foot">@financial.TotalRecordedPurchases recorded purchases</div></article>
+    <article class="metric-card"><div class="metric-top"><span>Active products</span><span class="metric-icon icon-violet">▦</span></div><div class="metric-value">@Model.ActiveProductCount</div><div class="metric-foot">Available in the catalog</div></article>
+    <article class="metric-card"><div class="metric-top"><span>Active suppliers</span><span class="metric-icon icon-amber">♧</span></div><div class="metric-value">@Model.ActiveSupplierCount</div><div class="metric-foot">Available for purchases</div></article>
+</section>
+
+<section class="section-heading analytics-section-heading">
+    <div><h2>Sales analytics</h2><p>Revenue by UTC date for the last seven days</p></div>
+    <span class="panel-kicker">@financial.TotalRecordedSales RECORDED SALES</span>
+</section>
+<section class="panel analytics-chart-panel" aria-label="Sales analytics">
+    <div class="analytics-chart-summary"><span>Revenue in the last seven days</span><strong>Rs @Model.SalesRevenueLastSevenDays.ToString("N2")</strong></div>
+    @if (financial.MaximumDailySales == 0m)
+    {
+        <div class="empty-state"><strong>No sales in this period</strong><span>Daily revenue will appear after sales are recorded.</span></div>
+    }
+    else
+    {
+        <div class="daily-sales-chart" role="img" aria-label="Daily recorded sales revenue for the last seven UTC dates">
+            @foreach (var day in financial.SalesByDay)
+            {
+                var barWidth = day.TotalAmount == 0m ? 0m : day.TotalAmount * 100m / financial.MaximumDailySales;
+                <div class="daily-sales-row">
+                    <span class="daily-sales-date">@day.Date.ToString("ddd, dd MMM")</span>
+                    <div class="daily-sales-track"><div class="daily-sales-bar" style="width: @barWidth.ToString("0.#")%"></div></div>
+                    <strong class="daily-sales-value">Rs @day.TotalAmount.ToString("N2")</strong>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="section-heading analytics-section-heading">
+    <div><h2>Purchase analytics</h2><p>Purchase spending from recorded purchase totals</p></div>
+    <span class="panel-kicker">@financial.TotalRecordedPurchases RECORDED PURCHASES</span>
+</section>
+<section class="panel analytics-table-panel">
+    <div class="panel-heading"><div><h2>Recent purchases</h2><p>Latest five recorded purchases</p></div><a class="text-link" asp-controller="Purchases" asp-action="Index">View purchases <span aria-hidden="true">→</span></a></div>
+    @if (financial.RecentPurchases.Count == 0)
+    {
+        <div class="empty-state"><strong>No recorded purchases</strong><span>Purchase activity will appear here when available.</span></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle catalog-table">
+            <thead><tr><th>Purchase</th><th>Supplier</th><th>Date</th><th class="text-end">Value</th></tr></thead>
+            <tbody>
+            @foreach (var purchase in financial.RecentPurchases)
+            {
+                <tr><td>#@purchase.PurchaseId</td><td>@purchase.SupplierName</td><td>@purchase.PurchaseDate.ToLocalTime().ToString("g")</td><td class="text-end">Rs @purchase.TotalAmount.ToString("N2")</td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+
+<section class="section-heading analytics-section-heading">
+    <div><h2>Inventory analytics</h2><p>Available quantity comes from stock batches, grouped by product</p></div>
+    <span class="panel-kicker">@Model.InventoryProducts.Count PRODUCTS</span>
+</section>
+<section class="metric-grid analytics-inventory-metrics" aria-label="Inventory summary">
+    <article class="metric-card"><div class="metric-top"><span>Products in stock</span><span class="metric-icon icon-teal">▤</span></div><div class="metric-value">@Model.ProductsWithStockCount</div><div class="metric-foot">Available quantity above zero</div></article>
+    <article class="metric-card"><div class="metric-top"><span>Zero-stock products</span><span class="metric-icon icon-blue">○</span></div><div class="metric-value">@Model.ZeroStockProductCount</div><div class="metric-foot">No available quantity in any batch</div></article>
+    <article class="metric-card"><div class="metric-top"><span>Low-stock products</span><span class="metric-icon icon-amber">⌁</span></div><div class="metric-value">@Model.LowStockProductCount</div><div class="metric-foot">At or below minimum stock</div></article>
+</section>
+
+<section class="panel analytics-table-panel">
+    <div class="panel-heading"><div><h2>Available stock by product</h2><p>Each quantity is shown separately; different products are not added together.</p></div><a class="text-link" asp-controller="Inventory" asp-action="Index">View inventory <span aria-hidden="true">→</span></a></div>
+    @if (Model.InventoryProducts.Count == 0)
+    {
+        <div class="empty-state"><strong>No products found</strong><span>Products will appear here when they are added to the catalog.</span></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle catalog-table analytics-inventory-table">
+            <thead><tr><th>Product</th><th>Category</th><th class="text-end">Available</th><th class="text-end">Minimum</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var product in Model.InventoryProducts)
+            {
+                var status = product.IsLowStock ? "Low stock" : product.AvailableQuantity == 0m ? "Zero stock" : "In stock";
+                <tr>
+                    <td>@product.ProductName@if (!product.IsActive) { <small class="d-block text-muted">Inactive</small> }</td>
+                    <td>@product.CategoryName</td>
+                    <td class="text-end">@product.AvailableQuantity.ToString("0.###")</td>
+                    <td class="text-end">@product.MinimumStock.ToString("0.###")</td>
+                    <td><span class="catalog-status @(product.IsLowStock ? "catalog-status-off" : "catalog-status-active")">@status</span></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+
+<section class="content-grid analytics-stock-groups">
+    <article class="panel analytics-table-panel">
+        <div class="panel-heading"><div><h2>Products currently in stock</h2><p>Available batch quantity is greater than zero</p></div><span class="panel-kicker">@Model.ProductsWithStockCount</span></div>
+        @if (Model.InStockProducts.Count == 0)
+        {
+            <div class="empty-state"><strong>No products have available stock</strong><span>Products will appear when a stock batch has quantity.</span></div>
+        }
+        else
+        {
+            <ul class="analytics-product-list">
+            @foreach (var product in Model.InStockProducts)
+            {
+                <li><span><strong>@product.ProductName</strong><small>@product.CategoryName</small></span><b>@product.AvailableQuantity.ToString("0.###")</b></li>
+            }
+            </ul>
+        }
+    </article>
+
+    <article class="panel analytics-table-panel">
+        <div class="panel-heading"><div><h2>Products with zero stock</h2><p>No available quantity in any batch</p></div><span class="panel-kicker">@Model.ZeroStockProductCount</span></div>
+        @if (Model.ZeroStockProducts.Count == 0)
+        {
+            <div class="empty-state"><strong>No zero-stock products</strong><span>All products have some available quantity.</span></div>
+        }
+        else
+        {
+            <ul class="analytics-product-list">
+            @foreach (var product in Model.ZeroStockProducts)
+            {
+                <li><span><strong>@product.ProductName</strong><small>@(product.IsActive ? product.CategoryName : "Inactive product")</small></span><b>0</b></li>
+            }
+            </ul>
+        }
+    </article>
+
+    <article class="panel analytics-table-panel">
+        <div class="panel-heading"><div><h2>Low-stock products</h2><p>Available quantity at or below minimum</p></div><span class="panel-kicker">@Model.LowStockProductCount</span></div>
+        @if (Model.LowStockProducts.Count == 0)
+        {
+            <div class="empty-state"><strong>No low-stock products</strong><span>All products are above their minimum.</span></div>
+        }
+        else
+        {
+            <ul class="analytics-product-list">
+            @foreach (var product in Model.LowStockProducts)
+            {
+                <li><span><strong>@product.ProductName</strong><small>@product.CategoryName</small></span><b>@product.AvailableQuantity.ToString("0.###") / @product.MinimumStock.ToString("0.###")</b></li>
+            }
+            </ul>
+        }
+    </article>
+</section>

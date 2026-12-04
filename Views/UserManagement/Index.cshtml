@@ -1,0 +1,76 @@
+@model smart_inventory.ViewModels.Users.UserManagementViewModel
+@{
+    ViewData["Title"] = "User Management";
+    ViewData["Section"] = "User Management";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">ADMINISTRATION</div>
+        <h1>User Management<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Review accounts, update Staff and Admin access, and manage account status.</p>
+    </div>
+</section>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success" role="status">@status</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+
+<section class="panel users-panel">
+    <div class="users-panel-heading"><div><h2>Accounts</h2><p>@Model.Users.Count account(s)</p></div><span class="panel-kicker">SUPER ADMIN ONLY</span></div>
+    @if (Model.Users.Count == 0)
+    {
+        <div class="users-empty">No accounts have been registered yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table users-table align-middle mb-0">
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Verification</th><th>Staff approval</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td class="user-name-cell">@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td>
+                            @if (user.Role == AppRoleNames.SuperAdmin)
+                            {
+                                <span class="role-chip superadmin-chip">@user.Role</span>
+                            }
+                            else
+                            {
+                                <form asp-action="ChangeRole" method="post" class="role-form">
+                                    <input name="userId" type="hidden" value="@user.Id" />
+                                    <select name="roleName" class="form-select form-select-sm" aria-label="Role for @user.Email">
+                                        <option value="@AppRoleNames.Staff" selected="@(user.Role == AppRoleNames.Staff)">Staff</option>
+                                        <option value="@AppRoleNames.Admin" selected="@(user.Role == AppRoleNames.Admin)">Admin</option>
+                                    </select>
+                                    <button class="small-action" type="submit">Save</button>
+                                </form>
+                            }
+                        </td>
+                        <td><span class="state-chip @(user.EmailConfirmed ? "state-good" : "state-waiting")">@(user.EmailConfirmed ? "Verified" : "Pending")</span></td>
+                        <td><span class="state-chip @(user.ApprovalStatus == smart_inventory.Models.Identity.StaffApprovalStatus.Approved ? "state-good" : user.ApprovalStatus == smart_inventory.Models.Identity.StaffApprovalStatus.Rejected ? "state-off" : "state-waiting")">@user.ApprovalStatus</span></td>
+                        <td><span class="state-chip @(user.IsActive ? "state-good" : "state-off")">@(user.IsActive ? "Active" : "Inactive")</span></td>
+                        <td>
+                            <form asp-action="SetActive" method="post" class="status-form">
+                                <input name="userId" type="hidden" value="@user.Id" />
+                                <input name="isActive" type="hidden" value="@(!user.IsActive)" />
+                                <button class="small-action @(user.IsActive ? "small-danger" : "")" type="submit" disabled="@(!user.EmailConfirmed || (!user.IsActive && user.Role == AppRoleNames.Staff && user.ApprovalStatus != smart_inventory.Models.Identity.StaffApprovalStatus.Approved) || (user.Role == AppRoleNames.SuperAdmin && user.Id == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))">
+                                    @(user.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

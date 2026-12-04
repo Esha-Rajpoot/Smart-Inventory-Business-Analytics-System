@@ -1,0 +1,16 @@
+@model string
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">WORKSPACE</div>
+        <h1>@Model<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">This section is reserved for a later project phase.</p>
+    </div>
+    <a class="back-link" asp-controller="Home" asp-action="Index">← Back to dashboard</a>
+</section>
+<section class="panel phase-placeholder">
+    <span class="phase-icon">◫</span>
+    <h2>@Model is not implemented yet</h2>
+    <p>The project foundation includes this navigation destination. Its business features will be developed in a later phase.</p>
+    <span class="phase-badge">PHASE 1 · FOUNDATION</span>
+</section>

@@ -1,0 +1,79 @@
+@model smart_inventory.ViewModels.Users.StaffApprovalsViewModel
+@using smart_inventory.Models.Identity
+@{
+    ViewData["Title"] = "Staff Approvals";
+    ViewData["Section"] = "Staff Approvals";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">STAFF REVIEW</div>
+        <h1>Staff Approvals<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Review verified Staff applications before granting application access.</p>
+    </div>
+</section>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success" role="status">@status</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+
+<section class="panel users-panel">
+    <div class="users-panel-heading">
+        <div><h2>Staff applications</h2><p>@Model.Applications.Count application(s)</p></div>
+        <span class="panel-kicker">ADMIN &amp; SUPER ADMIN</span>
+    </div>
+    @if (Model.Applications.Count == 0)
+    {
+        <div class="users-empty">There are no Staff applications to review.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table users-table align-middle mb-0">
+                <thead><tr><th>Name</th><th>Email</th><th>Registered</th><th>Email</th><th>Approval</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var application in Model.Applications)
+                {
+                    var statusClass = application.ApprovalStatus switch
+                    {
+                        StaffApprovalStatus.Approved => "state-good",
+                        StaffApprovalStatus.Rejected => "state-off",
+                        _ => "state-waiting"
+                    };
+                    <tr>
+                        <td class="user-name-cell">@application.FullName</td>
+                        <td>@application.Email</td>
+                        <td><time datetime="@application.RegisteredAt.ToString("O")">@application.RegisteredAt.ToLocalTime().ToString("g")</time></td>
+                        <td><span class="state-chip @(application.EmailConfirmed ? "state-good" : "state-waiting")">@(application.EmailConfirmed ? "Verified" : "Not verified")</span></td>
+                        <td><span class="state-chip @statusClass">@application.ApprovalStatus</span></td>
+                        <td>
+                            @if (application.ApprovalStatus == StaffApprovalStatus.Pending)
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    <form asp-action="Approve" method="post">
+                                        <input type="hidden" name="userId" value="@application.UserId" />
+                                        <button class="small-action" type="submit" disabled="@(!application.EmailConfirmed)">Approve</button>
+                                    </form>
+                                    <form asp-action="Reject" method="post">
+                                        <input type="hidden" name="userId" value="@application.UserId" />
+                                        <button class="small-action small-danger" type="submit" disabled="@(!application.EmailConfirmed)">Reject</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Reviewed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

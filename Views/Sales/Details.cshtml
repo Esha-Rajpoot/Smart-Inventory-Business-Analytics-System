@@ -1,0 +1,39 @@
+@model smart_inventory.ViewModels.Sales.SaleDetailsViewModel
+
+@{
+    ViewData["Title"] = $"Sale #{Model.SaleId}";
+    ViewData["Section"] = "Sales";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">SALES RECORD</div>
+        <h1>Sale #@Model.SaleId<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Recorded @Model.SaleDate.ToLocalTime().ToString("f") by @Model.RecordedBy</p>
+    </div>
+    <a class="back-link" asp-action="Index">← Back to sales</a>
+</section>
+
+<section class="panel p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="catalog-status catalog-status-active">@Model.Status</span>
+        <div class="text-end"><span class="text-muted me-2">Sale total</span><strong>@Model.TotalAmount.ToString("N2")</strong></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle catalog-table">
+            <thead><tr><th>Product</th><th>Batch</th><th>Quantity</th><th>Unit sale price</th><th class="text-end">Line total</th></tr></thead>
+            <tbody>
+            @foreach (var line in Model.Lines)
+            {
+                <tr>
+                    <td>@line.ProductName</td>
+                    <td>@line.BatchNumber</td>
+                    <td>@line.Quantity.ToString("0.###")</td>
+                    <td>@line.UnitSalePrice.ToString("N2")</td>
+                    <td class="text-end">@line.LineTotal.ToString("N2")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

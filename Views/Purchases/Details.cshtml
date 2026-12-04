@@ -1,0 +1,50 @@
+@model smart_inventory.ViewModels.Purchases.PurchaseDetailsViewModel
+@{
+    ViewData["Title"] = $"Purchase #{Model.PurchaseId}";
+    ViewData["Section"] = "Purchases";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">PURCHASE DETAILS</div>
+        <h1>Purchase #@Model.PurchaseId<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Received stock and its historical supplier and batch information.</p>
+    </div>
+    <a class="btn btn-light" asp-action="Index">Back to purchases</a>
+</section>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success" role="status">@status</div>
+}
+
+<section class="panel catalog-form-panel mb-4">
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3"><div class="catalog-muted">Supplier</div><strong>@Model.SupplierName</strong></div>
+        <div class="col-sm-6 col-lg-3"><div class="catalog-muted">Recorded by</div><strong>@Model.RecordedBy</strong></div>
+        <div class="col-sm-6 col-lg-3"><div class="catalog-muted">Purchase date</div><strong>@Model.PurchaseDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</strong></div>
+        <div class="col-sm-6 col-lg-3"><div class="catalog-muted">Status</div><span class="catalog-status catalog-status-active">@Model.Status</span></div>
+    </div>
+</section>
+
+<section class="panel catalog-panel">
+    <div class="table-responsive">
+        <table class="table align-middle catalog-table">
+            <thead><tr><th>Product</th><th>Batch</th><th>Expiry</th><th class="text-end">Quantity</th><th class="text-end">Unit cost</th><th class="text-end">Line total</th></tr></thead>
+            <tbody>
+            @foreach (var line in Model.Lines)
+            {
+                <tr>
+                    <td class="fw-semibold">@line.ProductName</td>
+                    <td>@line.BatchNumber</td>
+                    <td>@(line.ExpiryDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                    <td class="text-end">@line.Quantity.ToString("0.###")</td>
+                    <td class="text-end">@line.UnitCost.ToString("N2")</td>
+                    <td class="text-end">@line.LineTotal.ToString("N2")</td>
+                </tr>
+            }
+            </tbody>
+            <tfoot><tr><th colspan="5" class="text-end">Purchase total</th><th class="text-end">@Model.TotalAmount.ToString("N2")</th></tr></tfoot>
+        </table>
+    </div>
+</section>

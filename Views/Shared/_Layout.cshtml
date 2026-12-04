@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>@ViewData["Title"] · Smart Inventory</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <div class="sidebar-scrim" data-sidebar-close></div>
+        <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Smart Inventory dashboard">
+                <span class="brand-mark" aria-hidden="true">S</span>
+                <span class="brand-copy"><strong>Smart Inventory</strong><small>BUSINESS ANALYTICS</small></span>
+            </a>
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="side-nav">
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-icon">◫</span><span>Dashboard</span></a>
+                <div class="sidebar-label nav-section-label">INVENTORY</div>
+                @if (User.IsInRole(AppRoleNames.SuperAdmin) || User.IsInRole(AppRoleNames.Admin))
+                {
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Products" ? "active" : "")" asp-controller="Products" asp-action="Index"><span class="nav-icon">▦</span><span>Products</span></a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index"><span class="nav-icon">◈</span><span>Categories</span></a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Suppliers" ? "active" : "")" asp-controller="Suppliers" asp-action="Index"><span class="nav-icon">♧</span><span>Suppliers</span></a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Purchases" ? "active" : "")" asp-controller="Purchases" asp-action="Index"><span class="nav-icon">↓</span><span>Purchases</span></a>
+                }
+                else
+                {
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Products" ? "active" : "")" asp-controller="Products" asp-action="Index"><span class="nav-icon">▦</span><span>Products</span></a>
+                }
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Sales" ? "active" : "")" asp-controller="Sales" asp-action="Index"><span class="nav-icon">↗</span><span>Sales</span></a>
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Inventory" ? "active" : "")" asp-controller="Inventory" asp-action="Index"><span class="nav-icon">▤</span><span>Inventory</span></a>
+                <a class="side-link @(ViewData["Section"]?.ToString() == "Alerts" ? "active" : "")" asp-controller="Workspace" asp-action="Placeholder" asp-route-section="Alerts"><span class="nav-icon">♧</span><span>Alerts</span></a>
+                <div class="sidebar-label nav-section-label">INSIGHTS</div>
+                @if (User.IsInRole(AppRoleNames.SuperAdmin) || User.IsInRole(AppRoleNames.Admin))
+                {
+                    <a class="side-link @(ViewData["Section"]?.ToString() == "Analytics" ? "active" : "")" asp-controller="Workspace" asp-action="Placeholder" asp-route-section="Analytics"><span class="nav-icon">⌁</span><span>Analytics</span></a>
+                    <a class="side-link @(ViewData["Section"]?.ToString() == "Reports" ? "active" : "")" asp-controller="Workspace" asp-action="Placeholder" asp-route-section="Reports"><span class="nav-icon">▥</span><span>Reports</span></a>
+                }
+                @if (User.IsInRole(AppRoleNames.SuperAdmin) || User.IsInRole(AppRoleNames.Admin))
+                {
+                    <div class="sidebar-label nav-section-label">ADMINISTRATION</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StaffApprovals" ? "active" : "")" asp-controller="StaffApprovals" asp-action="Index"><span class="nav-icon">✓</span><span>Staff Approvals</span></a>
+                }
+                @if (User.IsInRole(AppRoleNames.SuperAdmin))
+                {
+                    <a class="side-link" asp-controller="UserManagement" asp-action="Index"><span class="nav-icon">♙</span><span>User Management</span></a>
+                    <a class="side-link" asp-controller="Workspace" asp-action="Placeholder" asp-route-section="Settings"><span class="nav-icon">⚙</span><span>Settings</span></a>
+                }
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-dot"></span><span>Secure workspace</span>
+                <small>Signed-in access</small>
+            </div>
+        </aside>
+
+        <div class="main-column">
+            <header class="topbar">
+                <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="appSidebar" data-sidebar-toggle><span></span><span></span><span></span></button>
+                <div class="breadcrumb-text"><span>Workspace</span><span class="breadcrumb-divider">/</span><strong>@(ViewData["Section"] ?? "Dashboard")</strong></div>
+                <div class="topbar-right">
+                    @{
+                        var currentRole = User.IsInRole(AppRoleNames.SuperAdmin) ? AppRoleNames.SuperAdmin
+                            : User.IsInRole(AppRoleNames.Admin) ? AppRoleNames.Admin : AppRoleNames.Staff;
+                        var displayName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
+                    }
+                    <div class="signed-in-user"><strong>@displayName</strong><span>@currentRole</span></div>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                        <button class="logout-button" type="submit">Sign out</button>
+                    </form>
+                </div>
+            </header>
+            <main class="page-content" id="mainContent">
+                @RenderBody()
+            </main>
+            <footer class="app-footer"><span>Smart Inventory &amp; Business Analytics</span><span>Project foundation · ASP.NET Core MVC</span></footer>
+        </div>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

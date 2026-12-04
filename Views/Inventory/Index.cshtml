@@ -1,0 +1,126 @@
+@model smart_inventory.ViewModels.Inventory.InventoryIndexViewModel
+
+@{
+    ViewData["Title"] = "Inventory";
+    ViewData["Section"] = "Inventory";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">STOCK</div>
+        <h1>Inventory<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Available stock by product and batch.</p>
+    </div>
+</section>
+
+<section class="metric-grid" aria-label="Inventory summary">
+    <article class="metric-card">
+        <div class="metric-top"><span>Products shown</span><span class="metric-icon icon-blue">▦</span></div>
+        <div class="metric-value">@Model.Products.Count</div>
+        <div class="metric-foot">Including inactive products</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Low stock</span><span class="metric-icon icon-amber">⌁</span></div>
+        <div class="metric-value">@Model.LowStockCount</div>
+        <div class="metric-foot">Products at or below minimum stock</div>
+    </article>
+</section>
+
+<section class="panel catalog-panel">
+    <form asp-action="Index" method="get" class="catalog-filters">
+        <div class="catalog-search">
+            <label class="visually-hidden" for="inventorySearch">Search products</label>
+            <input class="form-control" id="inventorySearch" name="search" value="@Model.Search" placeholder="Search product names" />
+        </div>
+        <div class="catalog-filter-category">
+            <label class="visually-hidden" for="inventoryCategory">Filter by category</label>
+            <select class="form-select" id="inventoryCategory" name="categoryId">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Value" selected="@category.Selected">@category.Text</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Apply</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search) || Model.CategoryId.HasValue)
+        {
+            <a class="btn btn-light" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Products.Count == 0)
+    {
+        <div class="catalog-empty">
+            <strong>@(string.IsNullOrWhiteSpace(Model.Search) && !Model.CategoryId.HasValue ? "No products yet" : "No matching products")</strong>
+            <span>Products and their stock batches will appear here.</span>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle catalog-table">
+                <thead>
+                    <tr><th>Product</th><th>Category</th><th>Available</th><th>Minimum</th><th>Status</th><th>Batches</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    <tr>
+                        <td class="fw-semibold">@product.ProductName</td>
+                        <td>@product.CategoryName</td>
+                        <td>@product.AvailableQuantity.ToString("0.###")</td>
+                        <td>@product.MinimumStock.ToString("0.###")</td>
+                        <td>
+                            @if (!product.IsActive)
+                            {
+                                <span class="catalog-status catalog-status-off">Inactive</span>
+                                @if (product.IsLowStock)
+                                {
+                                    <span class="badge text-bg-warning">Low stock</span>
+                                }
+                            }
+                            else if (product.IsLowStock)
+                            {
+                                <span class="badge text-bg-warning">Low stock</span>
+                            }
+                            else
+                            {
+                                <span class="catalog-status catalog-status-active">In stock</span>
+                            }
+                        </td>
+                        <td>
+                            @if (product.Batches.Count == 0)
+                            {
+                                <span class="text-muted">No batches</span>
+                            }
+                            else
+                            {
+                                <details>
+                                    <summary>@product.Batches.Count batch@(product.Batches.Count == 1 ? "" : "es")</summary>
+                                    <ul class="mb-0 mt-2">
+                                        @foreach (var batch in product.Batches)
+                                        {
+                                            <li>
+                                                <strong>@batch.BatchNumber</strong> · @batch.QuantityAvailable.ToString("0.###") available
+                                                @if (batch.ExpiryDate.HasValue)
+                                                {
+                                                    <span> · Expires @batch.ExpiryDate.Value.ToString("d MMM yyyy")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span> · No expiry date</span>
+                                                }
+                                            </li>
+                                        }
+                                    </ul>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

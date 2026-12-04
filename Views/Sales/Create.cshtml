@@ -1,0 +1,134 @@
+@model smart_inventory.ViewModels.Sales.SaleCreateViewModel
+
+@{
+    ViewData["Title"] = "Record sale";
+    ViewData["Section"] = "Sales";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">TRANSACTIONS</div>
+        <h1>Record sale<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Choose a product batch and enter the sale quantity and unit price.</p>
+    </div>
+    <a class="back-link" asp-action="Index">← Back to sales</a>
+</section>
+
+<form asp-action="Create" method="post" data-sale-form>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <section class="panel p-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label" for="saleDate">Sale date and time</label>
+                <input id="saleDate" name="SaleDate" type="datetime-local" class="form-control" value="@Model.SaleDate.ToLocalTime().ToString("yyyy-MM-ddTHH:mm")" />
+            </div>
+            <div class="col-md-7 text-md-end text-muted">Only active products with available batches can be sold.</div>
+        </div>
+    </section>
+
+    <section class="panel p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div><h2 class="h5 mb-1">Sale lines</h2><p class="text-muted mb-0">Unit sale prices are entered for this sale and saved with each line.</p></div>
+            <button class="btn btn-outline-primary" type="button" data-add-line>Add line</button>
+        </div>
+        <div data-lines>
+            @for (var index = 0; index < Model.Lines.Count; index++)
+            {
+                var line = Model.Lines[index];
+                <div class="sale-line border rounded-3 p-3 mb-3" data-sale-line>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-lg-3 col-md-6">
+                            <label class="form-label" for="Lines_@(index)__ProductId">Product</label>
+                            <select class="form-select" id="Lines_@(index)__ProductId" name="Lines[@index].ProductId" data-product required>
+                                <option value="">Select product</option>
+                                @foreach (var product in Model.Products)
+                                {
+                                    <option value="@product.ProductId" selected="@(line.ProductId == product.ProductId)">@product.ProductName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label class="form-label" for="Lines_@(index)__BatchId">Stock batch</label>
+                            <select class="form-select" id="Lines_@(index)__BatchId" name="Lines[@index].BatchId" data-batch required>
+                                <option value="">Select batch</option>
+                                @foreach (var batch in Model.Batches)
+                                {
+                                    <option value="@batch.BatchId" data-product-id="@batch.ProductId" data-available="@batch.QuantityAvailable" selected="@(line.BatchId == batch.BatchId)">
+                                        @batch.BatchNumber — @batch.QuantityAvailable.ToString("0.###") available
+                                    </option>
+                                }
+                            </select>
+                            <small class="text-muted" data-available-label>Available: —</small>
+                        </div>
+                        <div class="col-lg-2 col-md-4">
+                            <label class="form-label" for="Lines_@(index)__Quantity">Quantity</label>
+                            <input class="form-control" id="Lines_@(index)__Quantity" name="Lines[@index].Quantity" type="number" min="0.001" max="999999999999999.999" step="0.001" value="@(line.Quantity > 0 ? line.Quantity.ToString("0.###") : "")" data-quantity required />
+                        </div>
+                        <div class="col-lg-2 col-md-4">
+                            <label class="form-label" for="Lines_@(index)__UnitSalePrice">Unit sale price</label>
+                            <input class="form-control" id="Lines_@(index)__UnitSalePrice" name="Lines[@index].UnitSalePrice" type="number" min="0.01" max="9999999999999999.99" step="0.01" value="@(line.UnitSalePrice > 0 ? line.UnitSalePrice.ToString("0.00") : "")" data-unit-price required />
+                        </div>
+                        <div class="col-lg-2 col-md-4">
+                            <span class="form-label d-block">Line total</span>
+                            <span class="fw-semibold" data-line-total>0.00</span>
+                            <button class="btn btn-sm btn-outline-danger ms-2" type="button" data-remove-line aria-label="Remove sale line">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="d-flex justify-content-end border-top pt-3">
+            <div class="text-end"><span class="text-muted me-3">Sale total</span><strong data-sale-total>0.00</strong></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+            <button class="btn btn-primary" type="submit">Record sale</button>
+        </div>
+    </section>
+
+    <template id="saleLineTemplate">
+        <div class="sale-line border rounded-3 p-3 mb-3" data-sale-line>
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Product</label>
+                    <select class="form-select" name="Lines[__index__].ProductId" data-product required>
+                        <option value="">Select product</option>
+                        @foreach (var product in Model.Products)
+                        {
+                            <option value="@product.ProductId">@product.ProductName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Stock batch</label>
+                    <select class="form-select" name="Lines[__index__].BatchId" data-batch required>
+                        <option value="">Select batch</option>
+                        @foreach (var batch in Model.Batches)
+                        {
+                            <option value="@batch.BatchId" data-product-id="@batch.ProductId" data-available="@batch.QuantityAvailable">@batch.BatchNumber — @batch.QuantityAvailable.ToString("0.###") available</option>
+                        }
+                    </select>
+                    <small class="text-muted" data-available-label>Available: —</small>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label">Quantity</label>
+                    <input class="form-control" name="Lines[__index__].Quantity" type="number" min="0.001" max="999999999999999.999" step="0.001" data-quantity required />
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label">Unit sale price</label>
+                    <input class="form-control" name="Lines[__index__].UnitSalePrice" type="number" min="0.01" max="9999999999999999.99" step="0.01" data-unit-price required />
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <span class="form-label d-block">Line total</span>
+                    <span class="fw-semibold" data-line-total>0.00</span>
+                    <button class="btn btn-sm btn-outline-danger ms-2" type="button" data-remove-line aria-label="Remove sale line">Remove</button>
+                </div>
+            </div>
+        </div>
+    </template>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/sales.js" asp-append-version="true"></script>
+}

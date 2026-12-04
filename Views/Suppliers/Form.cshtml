@@ -1,0 +1,53 @@
+@model smart_inventory.ViewModels.Suppliers.SupplierFormViewModel
+@{
+    var isEdit = Model.SupplierId > 0;
+    ViewData["Title"] = isEdit ? "Edit supplier" : "Add supplier";
+    ViewData["Section"] = "Suppliers";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">CATALOG</div>
+        <h1>@(isEdit ? "Edit supplier" : "Add supplier")<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Supplier names must be unique, including inactive suppliers.</p>
+    </div>
+    <a class="btn btn-light" asp-action="Index">Back to suppliers</a>
+</section>
+
+<section class="panel catalog-form-panel">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        @if (isEdit)
+        {
+            <input asp-for="SupplierId" type="hidden" />
+        }
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" maxlength="150" autocomplete="organization" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Contact" class="form-label"></label>
+            <input asp-for="Contact" class="form-control" maxlength="50" autocomplete="tel" />
+            <span asp-validation-for="Contact" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" maxlength="254" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Address" class="form-label"></label>
+            <textarea asp-for="Address" class="form-control" rows="3" maxlength="500" autocomplete="street-address"></textarea>
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">@(isEdit ? "Save changes" : "Create supplier")</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

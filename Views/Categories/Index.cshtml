@@ -1,0 +1,73 @@
+@model CategoryIndexViewModel
+@{
+    ViewData["Title"] = "Categories";
+    ViewData["Section"] = "Categories";
+}
+
+<section class="page-heading catalog-heading">
+    <div>
+        <div class="eyebrow">CATALOG</div>
+        <h1>Categories<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Organize products into clear, searchable groups.</p>
+    </div>
+    <a class="btn btn-primary catalog-primary" asp-action="Create">Add category</a>
+</section>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success" role="status">@status</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<section class="panel catalog-panel">
+    <form asp-action="Index" method="get" class="catalog-filters">
+        <div class="catalog-search">
+            <label class="visually-hidden" for="categorySearch">Search categories</label>
+            <input class="form-control" id="categorySearch" name="search" value="@Model.Search" placeholder="Search category names" />
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a class="btn btn-light" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (Model.Categories.Count == 0)
+    {
+        <div class="catalog-empty">
+            <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? "No categories yet" : "No matching categories")</strong>
+            <span>@(string.IsNullOrWhiteSpace(Model.Search) ? "Create a category to start organizing products." : "Try another search term.")</span>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle catalog-table">
+                <thead><tr><th>Category</th><th>Description</th><th>Products</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var category in Model.Categories)
+                {
+                    <tr>
+                        <td class="fw-semibold">@category.CategoryName</td>
+                        <td class="catalog-muted">@(string.IsNullOrWhiteSpace(category.Description) ? "—" : category.Description)</td>
+                        <td>@category.ProductCount</td>
+                        <td><span class="catalog-status @(category.IsActive ? "catalog-status-active" : "catalog-status-off")">@(category.IsActive ? "Active" : "Inactive")</span></td>
+                        <td class="text-end catalog-actions">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@category.CategoryId">Edit</a>
+                            @if (category.IsActive)
+                            {
+                                <form asp-action="Deactivate" asp-route-id="@category.CategoryId" method="post" class="d-inline" onsubmit="return confirm('Deactivate this category? Existing products will keep their category link.');">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

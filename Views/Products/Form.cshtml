@@ -1,0 +1,55 @@
+@model ProductFormViewModel
+@{
+    var isEdit = Model.ProductId > 0;
+    ViewData["Title"] = isEdit ? "Edit product" : "Add product";
+    ViewData["Section"] = "Products";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">CATALOG</div>
+        <h1>@(isEdit ? "Edit product" : "Add product")<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Set the product name, category and minimum stock level.</p>
+    </div>
+    <a class="btn btn-light" asp-action="Index">Back to products</a>
+</section>
+
+<section class="panel catalog-form-panel">
+    @if (Model.Categories.Count == 0)
+    {
+        <div class="alert alert-warning">There are no active categories. Create or activate a category before adding a product.</div>
+    }
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        @if (isEdit)
+        {
+            <input asp-for="ProductId" type="hidden" />
+        }
+        <div class="mb-3">
+            <label asp-for="ProductName" class="form-label"></label>
+            <input asp-for="ProductName" class="form-control" maxlength="150" autocomplete="off" />
+            <span asp-validation-for="ProductName" class="text-danger"></span>
+            <div class="form-text">Product names must be unique within their category.</div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                <option value="0">Choose a category</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="MinimumStock" class="form-label"></label>
+            <input asp-for="MinimumStock" class="form-control" type="number" min="0" max="999999999999999.999" step="0.001" />
+            <span asp-validation-for="MinimumStock" class="text-danger"></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary" disabled="@(Model.Categories.Count == 0)">@(isEdit ? "Save changes" : "Create product")</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

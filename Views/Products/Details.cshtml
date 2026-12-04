@@ -1,0 +1,45 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = "Product details";
+    ViewData["Section"] = "Products";
+    var canManage = User.IsInRole(AppRoleNames.SuperAdmin) || User.IsInRole(AppRoleNames.Admin);
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">PRODUCT</div>
+        <h1>@Model.ProductName<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Product details and minimum stock setting.</p>
+    </div>
+    <a class="btn btn-light" asp-action="Index">Back to products</a>
+</section>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success" role="status">@status</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<section class="panel product-details-panel">
+    <dl class="product-details-grid">
+        <div><dt>Product name</dt><dd>@Model.ProductName</dd></div>
+        <div><dt>Category</dt><dd>@Model.CategoryName @if (!Model.CategoryIsActive) { <span class="catalog-status catalog-status-off">Inactive category</span> }</dd></div>
+        <div><dt>Minimum stock</dt><dd>@Model.MinimumStock.ToString("0.###")</dd></div>
+        <div><dt>Status</dt><dd><span class="catalog-status @(Model.IsActive ? "catalog-status-active" : "catalog-status-off")">@(Model.IsActive ? "Active" : "Inactive")</span></dd></div>
+    </dl>
+    @if (canManage)
+    {
+        <div class="d-flex flex-wrap gap-2 border-top pt-3">
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.ProductId">Edit product</a>
+            @if (Model.IsActive)
+            {
+                <form asp-action="Deactivate" asp-route-id="@Model.ProductId" method="post" onsubmit="return confirm('Deactivate this product? Its purchase and sales history will be preserved.');">
+                    <button class="btn btn-outline-danger" type="submit">Deactivate product</button>
+                </form>
+            }
+        </div>
+    }
+</section>

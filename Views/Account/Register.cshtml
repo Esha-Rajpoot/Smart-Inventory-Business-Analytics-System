@@ -1,0 +1,43 @@
+@model smart_inventory.ViewModels.Account.RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create account";
+}
+
+<section class="auth-card" aria-labelledby="register-title">
+    <div class="auth-eyebrow">JOIN YOUR WORKSPACE</div>
+    <h1 id="register-title">Create your account</h1>
+    <p class="auth-intro">New accounts start with Staff access. Verify your email, then wait for Admin or Super Admin approval before accessing the protected application.</p>
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+    <form asp-action="Register" method="post" novalidate>
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Your full name" />
+            <span asp-validation-for="FullName" class="field-error"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="email" inputmode="email" placeholder="name@company.com" />
+            <span asp-validation-for="Email" class="field-error"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="At least 12 characters" />
+            <span asp-validation-for="Password" class="field-error"></span>
+            <div class="field-hint">Use uppercase and lowercase letters, a number, and a symbol.</div>
+        </div>
+        <div class="mb-2">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Enter the password again" />
+            <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+        </div>
+        <button class="auth-submit" type="submit">Create Staff account <span aria-hidden="true">→</span></button>
+    </form>
+
+    <div class="auth-switch">Already registered? <a asp-action="Login">Sign in</a></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

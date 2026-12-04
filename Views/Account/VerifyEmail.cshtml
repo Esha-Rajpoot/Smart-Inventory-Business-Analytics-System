@@ -1,0 +1,40 @@
+@model smart_inventory.ViewModels.Account.VerifyEmailViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Verify email";
+}
+
+<section class="auth-card" aria-labelledby="verify-title">
+    <div class="verify-symbol" aria-hidden="true">✉</div>
+    <div class="auth-eyebrow">EMAIL VERIFICATION</div>
+    <h1 id="verify-title">Check your inbox</h1>
+    <p class="auth-intro">Enter the six-digit code sent to your email. Codes expire after 10 minutes and can only be used once. After email verification, your Staff account will remain pending until an Admin or Super Admin approves it. You cannot access the protected application before approval.</p>
+
+    @if (TempData["StatusMessage"] is string status)
+    {
+        <div class="alert alert-success" role="status">@status</div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-warning" role="alert">@error</div>
+    }
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+    <form asp-action="VerifyEmail" method="post" class="verify-form" novalidate>
+        <input asp-for="UserId" type="hidden" />
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+        <span asp-validation-for="Code" class="field-error"></span>
+        <button class="auth-submit" type="submit">Verify email <span aria-hidden="true">→</span></button>
+    </form>
+
+    <form asp-action="ResendVerification" method="post" class="resend-form">
+        <input name="userId" type="hidden" value="@Model.UserId" />
+        <button class="resend-button" type="submit">Send a new code</button>
+    </form>
+    <div class="auth-switch"><a asp-action="Login">Return to sign in</a></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

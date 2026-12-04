@@ -1,0 +1,134 @@
+@model smart_inventory.ViewModels.Reports.ReportsViewModel
+
+@{
+    ViewData["Title"] = "Reports";
+    ViewData["Section"] = "Reports";
+    var salesPeriod = Model.SalesFromDate.HasValue || Model.SalesToDate.HasValue
+        ? $"{Model.SalesFromDate?.ToString("dd MMM yyyy") ?? "Any date"} – {Model.SalesToDate?.ToString("dd MMM yyyy") ?? "Any date"}"
+        : "All recorded dates";
+    var purchasePeriod = Model.PurchaseFromDate.HasValue || Model.PurchaseToDate.HasValue
+        ? $"{Model.PurchaseFromDate?.ToString("dd MMM yyyy") ?? "Any date"} – {Model.PurchaseToDate?.ToString("dd MMM yyyy") ?? "Any date"}"
+        : "All recorded dates";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">INSIGHTS</div>
+        <h1>Reports<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Read-only sales, purchase and current inventory reports.</p>
+    </div>
+    <button class="btn btn-primary no-print" type="button" onclick="window.print()">Print report</button>
+</section>
+
+<section class="panel report-print-heading">
+    <h2>Smart Inventory &amp; Business Analytics</h2>
+    <p>Sales period: @salesPeriod</p>
+    <p>Purchase period: @purchasePeriod</p>
+</section>
+
+<section class="section-heading report-section-heading">
+    <div><h2>Sales report</h2><p>Recorded sales filtered by SaleDate</p></div>
+    <span class="panel-kicker">SALES</span>
+</section>
+<section class="panel report-panel">
+    <form method="get" asp-controller="Workspace" asp-action="Placeholder" class="report-filter-form no-print">
+        <input type="hidden" name="section" value="Reports" />
+        <input type="hidden" name="purchaseFromDate" value="@Model.PurchaseFromDate?.ToString("yyyy-MM-dd")" />
+        <input type="hidden" name="purchaseToDate" value="@Model.PurchaseToDate?.ToString("yyyy-MM-dd")" />
+        <label><span>Start date</span><input class="form-control" type="date" name="salesFromDate" value="@Model.SalesFromDate?.ToString("yyyy-MM-dd")" /></label>
+        <label><span>End date</span><input class="form-control" type="date" name="salesToDate" value="@Model.SalesToDate?.ToString("yyyy-MM-dd")" /></label>
+        <button class="btn btn-outline-primary" type="submit">Apply sales dates</button>
+    </form>
+    @if (!Model.IsSalesDateRangeValid)
+    {
+        <div class="alert alert-danger report-validation" role="alert">@Model.SalesDateRangeError</div>
+    }
+    else
+    {
+        <div class="report-summary-row"><span>@Model.TotalSalesCount sales · Rs @Model.TotalSalesRevenue.ToString("N2") revenue</span><span>@salesPeriod</span></div>
+        @if (Model.Sales.Count == 0)
+        {
+            <div class="empty-state"><strong>No sales match this period</strong><span>Try another date range or clear the filters.</span></div>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle catalog-table report-table">
+                <thead><tr><th>Sale ID</th><th>Date and time</th><th>Recorded by</th><th class="text-end">Total amount</th></tr></thead>
+                <tbody>
+                @foreach (var sale in Model.Sales)
+                {
+                    <tr><td>#@sale.SaleId</td><td>@sale.SaleDate.ToLocalTime().ToString("g")</td><td>@sale.RecordedBy</td><td class="text-end">Rs @sale.TotalAmount.ToString("N2")</td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    }
+</section>
+
+<section class="section-heading report-section-heading">
+    <div><h2>Purchase report</h2><p>Recorded purchases filtered by PurchaseDate</p></div>
+    <span class="panel-kicker">PURCHASES</span>
+</section>
+<section class="panel report-panel">
+    <form method="get" asp-controller="Workspace" asp-action="Placeholder" class="report-filter-form no-print">
+        <input type="hidden" name="section" value="Reports" />
+        <input type="hidden" name="salesFromDate" value="@Model.SalesFromDate?.ToString("yyyy-MM-dd")" />
+        <input type="hidden" name="salesToDate" value="@Model.SalesToDate?.ToString("yyyy-MM-dd")" />
+        <label><span>Start date</span><input class="form-control" type="date" name="purchaseFromDate" value="@Model.PurchaseFromDate?.ToString("yyyy-MM-dd")" /></label>
+        <label><span>End date</span><input class="form-control" type="date" name="purchaseToDate" value="@Model.PurchaseToDate?.ToString("yyyy-MM-dd")" /></label>
+        <button class="btn btn-outline-primary" type="submit">Apply purchase dates</button>
+    </form>
+    @if (!Model.IsPurchaseDateRangeValid)
+    {
+        <div class="alert alert-danger report-validation" role="alert">@Model.PurchaseDateRangeError</div>
+    }
+    else
+    {
+        <div class="report-summary-row"><span>@Model.TotalPurchaseCount purchases · Rs @Model.TotalPurchaseValue.ToString("N2") value</span><span>@purchasePeriod</span></div>
+        @if (Model.Purchases.Count == 0)
+        {
+            <div class="empty-state"><strong>No purchases match this period</strong><span>Try another date range or clear the filters.</span></div>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle catalog-table report-table">
+                <thead><tr><th>Purchase ID</th><th>Date and time</th><th>Supplier</th><th class="text-end">Total amount</th></tr></thead>
+                <tbody>
+                @foreach (var purchase in Model.Purchases)
+                {
+                    <tr><td>#@purchase.PurchaseId</td><td>@purchase.PurchaseDate.ToLocalTime().ToString("g")</td><td>@purchase.SupplierName</td><td class="text-end">Rs @purchase.TotalAmount.ToString("N2")</td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    }
+</section>
+
+<section class="section-heading report-section-heading">
+    <div><h2>Inventory report</h2><p>Current product stock from available stock batches</p></div>
+    <span class="panel-kicker">CURRENT STOCK</span>
+</section>
+<section class="panel report-panel">
+    @if (Model.Inventory.Count == 0)
+    {
+        <div class="empty-state"><strong>No products found</strong><span>Inventory results will appear after products are added.</span></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle catalog-table report-table">
+            <thead><tr><th>Product</th><th>Category</th><th class="text-end">Available stock</th><th class="text-end">Minimum stock</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var product in Model.Inventory)
+            {
+                <tr>
+                    <td>@product.ProductName@if (!product.IsActive) { <small class="d-block text-muted">Inactive</small> }</td>
+                    <td>@product.CategoryName</td>
+                    <td class="text-end">@product.AvailableQuantity.ToString("0.###")</td>
+                    <td class="text-end">@product.MinimumStock.ToString("0.###")</td>
+                    <td><span class="catalog-status @(product.StockStatus == "In Stock" ? "catalog-status-active" : "catalog-status-off")">@product.StockStatus</span></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>

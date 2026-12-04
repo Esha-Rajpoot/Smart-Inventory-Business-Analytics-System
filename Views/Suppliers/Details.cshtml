@@ -1,0 +1,55 @@
+@model smart_inventory.ViewModels.Suppliers.SupplierDetailsViewModel
+@{
+    ViewData["Title"] = "Supplier details";
+    ViewData["Section"] = "Suppliers";
+}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">SUPPLIER</div>
+        <h1>@Model.Name<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">Supplier details and linked purchase history.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.SupplierId">Edit supplier</a>
+        <a class="btn btn-light" asp-action="Index">Back to suppliers</a>
+    </div>
+</section>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success" role="status">@status</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<section class="panel catalog-form-panel">
+    <dl class="row mb-0">
+        <dt class="col-sm-3 py-2">Status</dt>
+        <dd class="col-sm-9 py-2"><span class="catalog-status @(Model.IsActive ? "catalog-status-active" : "catalog-status-off")">@(Model.IsActive ? "Active" : "Inactive")</span></dd>
+        <dt class="col-sm-3 py-2">Contact</dt>
+        <dd class="col-sm-9 py-2">@(string.IsNullOrWhiteSpace(Model.Contact) ? "—" : Model.Contact)</dd>
+        <dt class="col-sm-3 py-2">Email</dt>
+        <dd class="col-sm-9 py-2">@(string.IsNullOrWhiteSpace(Model.Email) ? "—" : Model.Email)</dd>
+        <dt class="col-sm-3 py-2">Address</dt>
+        <dd class="col-sm-9 py-2">@(string.IsNullOrWhiteSpace(Model.Address) ? "—" : Model.Address)</dd>
+        <dt class="col-sm-3 py-2">Linked purchases</dt>
+        <dd class="col-sm-9 py-2">@Model.PurchaseCount</dd>
+    </dl>
+    <hr />
+    <p class="catalog-muted">Deactivation preserves all purchase references and history.</p>
+    @if (Model.IsActive)
+    {
+        <form asp-action="Deactivate" asp-route-id="@Model.SupplierId" method="post" onsubmit="return confirm('Deactivate this supplier? Existing purchase history will remain linked.');">
+            <button class="btn btn-outline-danger" type="submit">Deactivate supplier</button>
+        </form>
+    }
+    else
+    {
+        <form asp-action="Reactivate" asp-route-id="@Model.SupplierId" method="post">
+            <button class="btn btn-outline-primary" type="submit">Reactivate supplier</button>
+        </form>
+    }
+</section>
